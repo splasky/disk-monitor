@@ -53,7 +53,6 @@ impl DiskCollector {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::fs;
     use std::io::Write;
     use tempfile::NamedTempFile;
 
@@ -110,7 +109,7 @@ mod tests {
     fn test_parse_empty_file() {
         let collector = DiskCollector::new();
 
-        let mut temp_file = NamedTempFile::new().unwrap();
+        let temp_file = NamedTempFile::new().unwrap();
         collector.collect_from_file(temp_file.path().to_str().unwrap());
     }
 
