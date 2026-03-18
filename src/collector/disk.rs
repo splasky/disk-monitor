@@ -1,7 +1,15 @@
 use metrics::{counter, gauge};
 use std::fs;
 
+use super::Collector;
+
 pub struct DiskCollector;
+
+impl Collector for DiskCollector {
+    fn collect(&self) {
+        DiskCollector::collect(self);
+    }
+}
 
 impl DiskCollector {
     pub fn new() -> Self {
@@ -121,5 +129,104 @@ mod tests {
         writeln!(temp_file, "8       0 sda 100 0 200 0 300 0 400").unwrap();
 
         collector.collect_from_file(temp_file.path().to_str().unwrap());
+    }
+
+    #[test]
+    fn test_parse_line_with_exactly_14_parts() {
+        let collector = DiskCollector::new();
+
+        let mut temp_file = NamedTempFile::new().unwrap();
+        writeln!(temp_file, "8       0 sda 100 0 200 0 300 0 400 0 500 0 600").unwrap();
+
+        collector.collect_from_file(temp_file.path().to_str().unwrap());
+    }
+
+    #[test]
+    fn test_parse_line_with_more_than_14_parts() {
+        let collector = DiskCollector::new();
+
+        let mut temp_file = NamedTempFile::new().unwrap();
+        writeln!(
+            temp_file,
+            "8       0 sda 100 0 200 0 300 0 400 0 500 0 600 0 700 0 800"
+        )
+        .unwrap();
+
+        collector.collect_from_file(temp_file.path().to_str().unwrap());
+    }
+
+    #[test]
+    fn test_parse_line_with_zero_values() {
+        let collector = DiskCollector::new();
+
+        let mut temp_file = NamedTempFile::new().unwrap();
+        writeln!(temp_file, "8       0 sda 0 0 0 0 0 0 0 0 0 0").unwrap();
+
+        collector.collect_from_file(temp_file.path().to_str().unwrap());
+    }
+
+    #[test]
+    fn test_parse_large_sector_values() {
+        let collector = DiskCollector::new();
+
+        let mut temp_file = NamedTempFile::new().unwrap();
+        writeln!(
+            temp_file,
+            "8       0 sda 4294967295 0 4294967295 0 4294967295 0 4294967295"
+        )
+        .unwrap();
+
+        collector.collect_from_file(temp_file.path().to_str().unwrap());
+    }
+
+    #[test]
+    fn test_parse_multiple_valid_disks() {
+        let collector = DiskCollector::new();
+
+        let mut temp_file = NamedTempFile::new().unwrap();
+        writeln!(temp_file, "8       0 sda 100 0 200 0 300 0 400").unwrap();
+        writeln!(temp_file, "8       1 sdb 150 0 250 0 350 0 450").unwrap();
+        writeln!(temp_file, "8       2 sdc 200 0 300 0 400 0 500").unwrap();
+
+        collector.collect_from_file(temp_file.path().to_str().unwrap());
+    }
+
+    #[test]
+    fn test_parse_device_with_hyphen() {
+        let collector = DiskCollector::new();
+
+        let mut temp_file = NamedTempFile::new().unwrap();
+        writeln!(temp_file, "8       0 nvme0n1 100 0 200 0 300 0 400").unwrap();
+
+        collector.collect_from_file(temp_file.path().to_str().unwrap());
+    }
+
+    #[test]
+    fn test_parse_with_whitespace_lines() {
+        let collector = DiskCollector::new();
+
+        let mut temp_file = NamedTempFile::new().unwrap();
+        writeln!(temp_file, "8       0 sda 100 0 200 0 300 0 400").unwrap();
+        writeln!(temp_file, "").unwrap();
+        writeln!(temp_file, "   ").unwrap();
+        writeln!(temp_file, "8       1 sdb 150 0 250 0 350 0 450").unwrap();
+
+        collector.collect_from_file(temp_file.path().to_str().unwrap());
+    }
+
+    #[test]
+    fn test_parse_with_leading_whitespace() {
+        let collector = DiskCollector::new();
+
+        let mut temp_file = NamedTempFile::new().unwrap();
+        writeln!(temp_file, "   8       0 sda 100 0 200 0 300 0 400").unwrap();
+
+        collector.collect_from_file(temp_file.path().to_str().unwrap());
+    }
+
+    #[test]
+    fn test_collector_implements_collector_trait() {
+        let collector: Box<dyn crate::collector::Collector> = Box::new(DiskCollector::new());
+        collector.collect();
     }
 }

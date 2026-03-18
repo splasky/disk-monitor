@@ -11,3 +11,8 @@ metrics-exporter-prometheus = "0.13"
 
 [dev-dependencies]
 tempfile = "3"
+cargo-llvm-cov = "0.6"
+
+[[bin]]
+name = "rust-disk-exporter"
+path = "src/main.rs"

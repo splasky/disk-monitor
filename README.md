@@ -68,3 +68,14 @@ The exporter provides the following metrics:
 ```bash
 cargo test
 ```
+
+## Coverage
+
+Generate code coverage report using [cargo-tarpaulin](https://github.com/xd009642/tarpaulin):
+
+```bash
+cargo install cargo-tarpaulin
+cargo tarpaulin --out Html
+```
+
+The coverage report will be generated at `tarpaulin-report.html`.
