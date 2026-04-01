@@ -1043,6 +1043,7 @@ dependencies = [
  "cargo-llvm-cov",
  "metrics 0.21.1",
  "metrics-exporter-prometheus",
+ "once_cell",
  "tempfile",
  "tokio",
 ]

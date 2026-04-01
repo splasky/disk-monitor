@@ -7,11 +7,13 @@ use tokio::time::{sleep, Duration};
 pub async fn run() {
     let collector = Arc::new(DiskCollector::new());
 
+    collector.collect();
+
     let c = collector.clone();
     tokio::spawn(async move {
         loop {
-            c.collect();
             sleep(Duration::from_secs(1)).await;
+            c.collect();
         }
     });
 
