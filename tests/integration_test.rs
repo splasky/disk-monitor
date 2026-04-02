@@ -3,9 +3,16 @@ use std::process::{Child, Command, Stdio};
 use std::time::Duration;
 use std::time::Instant;
 
+fn build_exporter() {
+    let output = Command::new("cargo")
+        .args(&["build", "--release"])
+        .output()
+        .expect("Failed to build binary");
+    assert!(output.status.success(), "Build failed: {:?}", output.stderr);
+}
+
 fn start_exporter() -> Child {
-    Command::new("cargo")
-        .args(&["run", "--release"])
+    Command::new("./target/release/rust-disk-exporter")
         .stdout(Stdio::null())
         .stderr(Stdio::null())
         .spawn()
@@ -61,6 +68,7 @@ fn test_binary_runs() {
 
 #[test]
 fn test_metrics_endpoint() {
+    build_exporter();
     let mut child = start_exporter();
 
     let server_ready = wait_for_server(10);
