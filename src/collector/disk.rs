@@ -36,7 +36,8 @@ impl DiskCollector {
             let write_bytes = write_sectors * 512;
 
             counter!("disk_read_bytes_total", "device" => device.to_string()).increment(read_bytes);
-            counter!("disk_write_bytes_total", "device" => device.to_string()).increment(write_bytes);
+            counter!("disk_write_bytes_total", "device" => device.to_string())
+                .increment(write_bytes);
 
             let io_time_ms: u64 = parts[12].parse().unwrap_or(0);
             let io_time_seconds = io_time_ms as f64 / 1000.0;

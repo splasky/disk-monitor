@@ -11,9 +11,7 @@ pub async fn run_http(handle: PrometheusHandle, listener: TcpListener) {
         }),
     );
 
-    axum::serve(listener, app)
-        .await
-        .expect("HTTP server error");
+    axum::serve(listener, app).await.expect("HTTP server error");
 }
 
 #[cfg(test)]

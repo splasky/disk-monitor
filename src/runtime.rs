@@ -19,11 +19,7 @@ pub async fn run() {
     run_inner(handle, listener, Duration::from_secs(15)).await;
 }
 
-pub(crate) async fn run_inner(
-    handle: PrometheusHandle,
-    listener: TcpListener,
-    interval: Duration,
-) {
+pub(crate) async fn run_inner(handle: PrometheusHandle, listener: TcpListener, interval: Duration) {
     let disk_collector = Arc::new(DiskCollector::new());
     let fs_collector = Arc::new(FsCollector::new());
     let health_collector = Arc::new(HealthCollector::new());
