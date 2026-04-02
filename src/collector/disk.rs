@@ -17,11 +17,14 @@ impl DiskCollector {
     }
 
     pub fn collect(&self) {
-        let content = match fs::read_to_string("/proc/diskstats") {
+        self.collect_from_path("/proc/diskstats");
+    }
+
+    fn collect_from_path(&self, path: &str) {
+        let content = match fs::read_to_string(path) {
             Ok(c) => c,
             Err(_) => return,
         };
-
         self.parse_content(&content);
     }
 
@@ -40,21 +43,18 @@ impl DiskCollector {
             let read_bytes = read_sectors * 512;
             let write_bytes = write_sectors * 512;
 
-            counter!("disk_read_bytes_total", read_bytes, "device" => device.to_string());
-            counter!("disk_write_bytes_total", write_bytes, "device" => device.to_string());
+            counter!("disk_read_bytes_total", "device" => device.to_string()).increment(read_bytes);
+            counter!("disk_write_bytes_total", "device" => device.to_string()).increment(write_bytes);
 
             let io_time_ms: u64 = parts[12].parse().unwrap_or(0);
-            gauge!("disk_io_time_ms", io_time_ms as f64, "device" => device.to_string());
+            let io_time_seconds = io_time_ms as f64 / 1000.0;
+            gauge!("disk_io_time_seconds", "device" => device.to_string()).set(io_time_seconds);
         }
     }
 
     #[cfg(test)]
     pub fn collect_from_file(&self, path: &str) {
-        let content = match fs::read_to_string(path) {
-            Ok(c) => c,
-            Err(_) => return,
-        };
-        self.parse_content(&content);
+        self.collect_from_path(path);
     }
 }
 
@@ -228,5 +228,11 @@ mod tests {
     fn test_collector_implements_collector_trait() {
         let collector: Box<dyn crate::collector::Collector> = Box::new(DiskCollector::new());
         collector.collect();
+    }
+
+    #[test]
+    fn test_collect_from_nonexistent_file() {
+        let collector = DiskCollector::new();
+        collector.collect_from_file("/nonexistent/path/diskstats");
     }
 }
