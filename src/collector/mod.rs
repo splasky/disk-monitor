@@ -1,4 +1,6 @@
 pub mod disk;
+pub mod fs;
+pub mod health;
 
 #[allow(dead_code)]
 pub trait Collector {
