@@ -60,16 +60,6 @@ fn test_binary_runs() {
 }
 
 #[test]
-fn test_binary_starts() {
-    let output = Command::new("cargo")
-        .args(&["build", "--release"])
-        .output()
-        .expect("Failed to build binary");
-
-    assert!(output.status.success(), "Build should succeed");
-}
-
-#[test]
 fn test_metrics_endpoint() {
     let mut child = start_exporter();
 

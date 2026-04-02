@@ -2,8 +2,6 @@ use metrics::gauge;
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use super::Collector;
-
 const DISK_HWMON_NAMES: &[&str] = &["nvme", "drivetemp"];
 
 pub struct HealthCollector;
@@ -74,12 +72,6 @@ impl HealthCollector {
                 .set(celsius);
             }
         }
-    }
-}
-
-impl Collector for HealthCollector {
-    fn collect(&self) {
-        HealthCollector::collect(self);
     }
 }
 
@@ -159,12 +151,6 @@ mod tests {
     #[test]
     fn test_collect_does_not_panic() {
         let c = HealthCollector::new();
-        c.collect();
-    }
-
-    #[test]
-    fn test_collector_implements_trait() {
-        let c: Box<dyn crate::collector::Collector> = Box::new(HealthCollector::new());
         c.collect();
     }
 

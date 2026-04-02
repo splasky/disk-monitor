@@ -1,15 +1,7 @@
 use metrics::{counter, gauge};
 use std::fs;
 
-use super::Collector;
-
 pub struct DiskCollector;
-
-impl Collector for DiskCollector {
-    fn collect(&self) {
-        DiskCollector::collect(self);
-    }
-}
 
 impl DiskCollector {
     pub fn new() -> Self {
@@ -222,12 +214,6 @@ mod tests {
         writeln!(temp_file, "   8       0 sda 100 0 200 0 300 0 400").unwrap();
 
         collector.collect_from_file(temp_file.path().to_str().unwrap());
-    }
-
-    #[test]
-    fn test_collector_implements_collector_trait() {
-        let collector: Box<dyn crate::collector::Collector> = Box::new(DiskCollector::new());
-        collector.collect();
     }
 
     #[test]

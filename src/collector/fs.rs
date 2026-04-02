@@ -2,8 +2,6 @@ use metrics::gauge;
 use nix::sys::statvfs::statvfs;
 use std::fs;
 
-use super::Collector;
-
 const SKIP_FS_TYPES: &[&str] = &[
     "proc",
     "sysfs",
@@ -88,12 +86,6 @@ impl FsCollector {
     }
 }
 
-impl Collector for FsCollector {
-    fn collect(&self) {
-        FsCollector::collect(self);
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -121,12 +113,6 @@ mod tests {
         let collector = FsCollector::new();
         let content = "device\nmount\n";
         collector.parse_mounts(content);
-    }
-
-    #[test]
-    fn test_collector_implements_trait() {
-        let collector: Box<dyn crate::collector::Collector> = Box::new(FsCollector::new());
-        collector.collect();
     }
 
     #[test]
