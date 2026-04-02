@@ -71,11 +71,17 @@ cargo test
 
 ## Coverage
 
-Generate code coverage report using [cargo-tarpaulin](https://github.com/xd009642/tarpaulin):
+Generate a code coverage report using [cargo-llvm-cov](https://github.com/taiki-e/cargo-llvm-cov):
 
 ```bash
-cargo install cargo-tarpaulin
-cargo tarpaulin --out Html
+cargo install cargo-llvm-cov
+cargo llvm-cov --html
 ```
 
-The coverage report will be generated at `tarpaulin-report.html`.
+The HTML report will be generated at `target/llvm-cov/html/index.html`.
+
+For a quick summary in the terminal:
+
+```bash
+cargo llvm-cov
+```
